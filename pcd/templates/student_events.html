@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Events & Workshops | SVCE PCD Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <h1>Campus Events Catalog</h1>
+        <p>Participate in SVCE authorized technical workshops, symposiums, and hackathons to earn your 80 PCD hours.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('student_history') }}" class="btn btn-outline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            My Activity History
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filter Controls -->
+<div class="filter-bar">
+    <div class="search-input-wrapper">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="eventSearchInput" class="form-control" placeholder="Search events by keyword, venue..." onkeyup="filterEvents()">
+    </div>
+    <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary btn-sm active-filter" onclick="filterCategory('all', this)">All Programs</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="filterCategory('Workshop', this)">Workshops</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="filterCategory('Hackathon', this)">Hackathons</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="filterCategory('Technical Symposium', this)">Symposiums</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="filterCategory('Guest Lecture', this)">Lectures</button>
+    </div>
+</div>
+
+<!-- Events Grid -->
+<div class="events-grid" id="eventsGrid">
+    {% for ev in events %}
+        <div class="event-card" data-category="{{ ev['category'] or 'General' }}" data-name="{{ ev['name'] | lower }}" data-venue="{{ ev['venue'] | lower }}">
+            <div class="event-card-top">
+                <span class="event-category-tag">{{ ev['category'] or 'Workshop' }}</span>
+                <span class="hours-pill">+{{ ev['pcd_hours'] }} PCD Hours</span>
+            </div>
+
+            <div class="event-card-body">
+                <h3 class="event-title">{{ ev['name'] }}</h3>
+                <p class="event-desc">{{ ev['description'] or 'No detailed description.' }}</p>
+
+                <div class="event-meta-list">
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Date: <strong>{{ ev['event_date'] }}</strong></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Time: <strong>{{ ev['start_time'] }} &ndash; {{ ev['end_time'] }}</strong></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>Venue: <strong>{{ ev['venue'] }}</strong></span>
+                    </div>
+                    {% if ev['faculty_name'] %}
+                        <div style="display: flex; align-items: center; gap: 0.35rem;">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/></svg>
+                            <span>Coordinator: <strong>{{ ev['faculty_name'] }}</strong></span>
+                        </div>
+                    {% endif %}
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        <span>Seats: <strong>{{ ev['reg_count'] or 0 }} / {{ ev['capacity'] if ev['capacity'] else 'Unlimited' }}</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="event-card-footer">
+                <div>
+                    {% if ev['reg_status'] == 'attended' %}
+                        <span class="badge badge-approved">Attended</span>
+                    {% elif ev['reg_status'] == 'registered' %}
+                        <span class="badge badge-registered">Registered</span>
+                    {% elif ev['reg_status'] == 'cancelled' %}
+                        <span class="badge badge-cancelled">Cancelled</span>
+                    {% elif ev['capacity'] and ev['capacity'] > 0 and (ev['reg_count'] or 0) >= ev['capacity'] %}
+                        <span class="badge badge-danger">Event Full</span>
+                    {% else %}
+                        <span style="font-size: 0.775rem; color: var(--text-muted);">Enrollment Open</span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    {% if ev['reg_status'] == 'registered' %}
+                        <form method="POST" action="{{ url_for('cancel_registration', event_id=ev['id']) }}" style="display: inline; margin: 0; padding: 0; background: none; border: none; box-shadow: none;" onsubmit="return confirm('Cancel registration for this event?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                        </form>
+                    {% elif ev['reg_status'] != 'attended' %}
+                        {% if ev['capacity'] and ev['capacity'] > 0 and (ev['reg_count'] or 0) >= ev['capacity'] %}
+                            <button type="button" class="btn btn-outline btn-sm" disabled title="This event has reached full seating capacity.">Full</button>
+                        {% else %}
+                            <form method="POST" action="{{ url_for('register_event', event_id=ev['id']) }}" style="display: inline; margin: 0; padding: 0; background: none; border: none; box-shadow: none;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-primary btn-sm">Register</button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem; background: #FFFFFF; border-radius: var(--radius-md); border: 1px dashed var(--border-main);">
+            <p style="color: var(--text-muted); font-size: 1rem;">No campus events published currently.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% set endpoint = 'student_events' %}
+{% include '_pagination.html' %}
+
+<script>
+let currentCategory = 'all';
+
+function filterEvents() {
+    const query = document.getElementById('eventSearchInput').value.toLowerCase().trim();
+    const cards = document.querySelectorAll('.event-card');
+
+    cards.forEach(card => {
+        const name = card.getAttribute('data-name');
+        const venue = card.getAttribute('data-venue');
+        const category = card.getAttribute('data-category');
+
+        const matchesQuery = !query || name.includes(query) || venue.includes(query);
+        const matchesCategory = currentCategory === 'all' || category.toLowerCase().includes(currentCategory.toLowerCase());
+
+        if (matchesQuery && matchesCategory) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+function filterCategory(category, btn) {
+    currentCategory = category;
+    document.querySelectorAll('.filter-bar .btn').forEach(b => {
+        b.classList.remove('active-filter', 'btn-primary');
+        b.classList.add('btn-outline');
+    });
+    btn.classList.remove('btn-outline');
+    btn.classList.add('active-filter', 'btn-primary');
+    filterEvents();
+}
+</script>
+{% endblock %}

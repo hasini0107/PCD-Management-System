@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Campus Events | SVCE PCD Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <h1>Manage Campus PCD Events</h1>
+        <p>Publish workshops, hackathons, and guest lectures; manage attendee rosters and verify physical attendance.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('create_event') }}" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Create New Event
+        </a>
+    </div>
+</div>
+
+<div class="events-grid">
+    {% for ev in events %}
+        <div class="event-card">
+            <div class="event-card-top">
+                <span class="event-category-tag">{{ ev['category'] or 'Workshop' }}</span>
+                <span class="hours-pill">+{{ ev['pcd_hours'] }} PCD Hours</span>
+            </div>
+
+            <div class="event-card-body">
+                <h3 class="event-title">{{ ev['name'] }}</h3>
+                <p class="event-desc">{{ ev['description'] or 'No detailed description.' }}</p>
+
+                <div class="event-meta-list">
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Date: <strong>{{ ev['event_date'] }}</strong></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Time: <strong>{{ ev['start_time'] }} &ndash; {{ ev['end_time'] }}</strong></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>Venue: <strong>{{ ev['venue'] }}</strong></span>
+                    </div>
+                    <div style="margin-top: 0.35rem; display: flex; align-items: center; gap: 0.35rem;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span><strong>{{ ev['reg_count'] }}</strong> / {{ ev['capacity'] if ev['capacity'] else 'Unlimited' }} enrolled &bull; <strong style="color: var(--status-success-dot);">{{ ev['attended_count'] or 0 }}</strong> verified attended</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="event-card-footer">
+                <a href="{{ url_for('event_attendees', event_id=ev['id']) }}" class="btn btn-primary btn-sm">
+                    Attendance Roster
+                </a>
+
+                <div style="display: flex; gap: 0.35rem;">
+                    <a href="{{ url_for('edit_event', event_id=ev['id']) }}" class="btn btn-outline btn-sm" title="Edit Event Details">
+                        Edit
+                    </a>
+
+                    <form method="POST" action="{{ url_for('delete_event', event_id=ev['id']) }}" style="display: inline; margin: 0; padding: 0; background: none; border: none; box-shadow: none;" onsubmit="return confirm('Permanently remove event \'{{ ev['name'] }}\'?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Event">
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3.5rem 1.5rem; background: #FFFFFF; border-radius: var(--radius-md); border: 1px dashed var(--border-main);">
+            <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 1rem;">No campus events published yet.</p>
+            <a href="{{ url_for('create_event') }}" class="btn btn-primary">+ Publish First Event</a>
+        </div>
+    {% endfor %}
+</div>
+
+{% set endpoint = 'faculty_events' %}
+{% include '_pagination.html' %}
+{% endblock %}

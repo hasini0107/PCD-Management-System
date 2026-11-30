@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Dashboard | SVCE PCD Portal{% endblock %}
+
+{% block content %}
+<!-- Faculty Institutional Profile Card -->
+<div class="college-profile-card">
+    <div>
+        <div class="profile-main-title">{{ g.user_profile['name'] }}</div>
+        <div class="profile-sub">Department Faculty Coordinator &bull; Sri Venkateswara College of Engineering</div>
+        <div class="profile-meta-tags">
+            <span class="meta-pill">
+                <strong>Employee ID:</strong> {{ g.user['username'] }}
+            </span>
+            <span class="meta-pill">
+                <strong>Department:</strong> {{ g.user_profile['department'] }}
+            </span>
+            <span class="meta-pill">
+                <strong>PCD Regulation:</strong> Clause 4.2 (80 Hours Target)
+            </span>
+        </div>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{{ url_for('create_event') }}" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Publish new event
+        </a>
+        <a href="{{ url_for('faculty_requests') }}" class="btn btn-gold">
+            Pending claims ({{ pending_pcd + pending_od }})
+        </a>
+    </div>
+</div>
+
+<!-- Department Cohort 80-Hour Graduation Clearance Ledger -->
+<div class="card" style="margin-bottom: 1.25rem; padding: 1.125rem 1.25rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+            <span style="font-size: 0.8125rem; font-weight: 600; color: var(--text-primary);">Department Cohort Clearance Rate</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted); margin-left: 0.5rem;">Target: 80 Verified PCD Activity Hours</span>
+        </div>
+        <div style="font-size: 0.8125rem; font-weight: 600; color: var(--svce-navy); font-family: var(--font-mono);">
+            {{ students_completed }} / {{ total_students }} Cleared ({% if total_students > 0 %}{{ ((students_completed / total_students) * 100) | round(1) }}{% else %}0{% endif %}%)
+        </div>
+    </div>
+    <div class="pcd-track" style="height: 10px;">
+        <div class="pcd-bar completed" style="width: {% if total_students > 0 %}{{ min(((students_completed / total_students) * 100) | round(1), 100) }}{% else %}0{% endif %}%;"></div>
+    </div>
+</div>
+
+<!-- Faculty Metric Counters -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-data">
+            <h4>Enrolled Students</h4>
+            <div class="stat-value">{{ total_students }}</div>
+            <div class="stat-sub">Undergraduate cohort</div>
+        </div>
+        <div class="stat-icon blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-data">
+            <h4>Published Events</h4>
+            <div class="stat-value">{{ total_events }}</div>
+            <div class="stat-sub">Workshops &amp; symposiums</div>
+        </div>
+        <div class="stat-icon blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-data">
+            <h4>Pending PCD Claims</h4>
+            <div class="stat-value" style="color: {% if pending_pcd > 0 %}var(--warning){% else %}inherit{% endif %};">
+                {{ pending_pcd }}
+            </div>
+            <div class="stat-sub">Awaiting credit verification</div>
+        </div>
+        <div class="stat-icon amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-data">
+            <h4>Pending OD Requests</h4>
+            <div class="stat-value" style="color: {% if pending_od > 0 %}var(--danger){% else %}inherit{% endif %};">
+                {{ pending_od }}
+            </div>
+            <div class="stat-sub">Attendance waiver applications</div>
+        </div>
+        <div class="stat-icon red">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-data">
+            <h4>Graduation Clearance</h4>
+            <div class="stat-value" style="color: var(--success);">{{ students_completed }}</div>
+            <div class="stat-sub">&ge; 80 PCD Hours completed</div>
+        </div>
+        <div class="stat-icon green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+    </div>
+</div>
+
+<!-- 2-Column: Students Below 80 Hours Deficit & Recent Events -->
+<div class="content-grid-2">
+    <!-- Left: Students with PCD Hours Deficit -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--warning)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Students Below 80 PCD Hours Threshold
+            </div>
+            <a href="{{ url_for('faculty_students') }}" class="btn btn-outline btn-sm">Full Directory</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if students_below_80 %}
+                <div class="table-responsive" style="border: none; border-radius: 0;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Department &amp; Year</th>
+                                <th>PCD Hours</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for st in students_below_80 %}
+                                <tr>
+                                    <td>
+                                        <strong style="color: var(--svce-navy);">{{ st['username'] }}</strong>
+                                    </td>
+                                    <td>
+                                        <div style="font-weight: 700; color: var(--svce-navy);">{{ st['name'] }}</div>
+                                    </td>
+                                    <td>
+                                        <div>{{ st['department'] }}</div>
+                                        <div style="font-size: 0.725rem; color: var(--text-muted);">Year {{ st['academic_year'] }}</div>
+                                    </td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                            <div style="font-weight: 800; color: var(--danger); font-size: 0.95rem;">
+                                                {{ st['cumulative_pcd'] }}
+                                            </div>
+                                            <span style="font-size: 0.725rem; color: var(--text-muted);">/ 80 hrs</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('faculty_students') }}" class="btn btn-outline-primary btn-sm">
+                                            Audit In Directory
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                    <p>All enrolled students have reached the 80 PCD hours threshold.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right: Recent Events Roster -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Recent Campus Events &amp; Attendance Roster
+            </div>
+            <a href="{{ url_for('faculty_events') }}" class="btn btn-outline btn-sm">All Events</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if recent_events %}
+                <div class="table-responsive" style="border: none; border-radius: 0;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Event Details</th>
+                                <th>Date &amp; Venue</th>
+                                <th>Attendance Status</th>
+                                <th>Roster Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ev in recent_events %}
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.2rem;">
+                                            <span class="event-category-tag">{{ ev['category'] or 'Workshop' }}</span>
+                                            <span class="hours-pill">+{{ ev['pcd_hours'] }}h</span>
+                                        </div>
+                                        <strong style="color: var(--svce-navy); font-size: 0.875rem;">{{ ev['name'] }}</strong>
+                                    </td>
+                                    <td>
+                                        <div style="font-size: 0.8rem; font-weight: 600;">{{ ev['event_date'] }}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ ev['venue'] }}</div>
+                                    </td>
+                                    <td>
+                                        <div style="font-size: 0.8rem;">
+                                            <strong>{{ ev['attended_count'] or 0 }}</strong> / {{ ev['reg_count'] }} attended
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('event_attendees', event_id=ev['id']) }}" class="btn btn-outline-primary btn-sm">
+                                            Verify Roster
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                    <p style="margin-bottom: 0.75rem;">No events published yet.</p>
+                    <a href="{{ url_for('create_event') }}" class="btn btn-primary btn-sm">+ Publish First Event</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

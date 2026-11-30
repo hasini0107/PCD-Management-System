@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | SVCE PCD Portal{% endblock %}
+
+{% block content %}
+<!-- Executive Student Profile Header -->
+<div class="college-profile-card">
+    <div>
+        <div class="profile-main-title">{{ student['name'] }}</div>
+        <div class="profile-sub">Undergraduate Student &bull; Sri Venkateswara College of Engineering</div>
+        <div class="profile-meta-tags">
+            <span class="meta-pill" title="Student Roll Number">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><line x1="15" y1="8" x2="17" y2="8"/><line x1="15" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg>
+                <strong>Roll No:</strong> {{ g.user['username'] }}
+            </span>
+            <span class="meta-pill" title="Academic Department">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="6" x2="9" y2="6.01"/><line x1="15" y1="6" x2="15" y2="6.01"/><line x1="9" y1="10" x2="9" y2="10.01"/><line x1="15" y1="10" x2="15" y2="10.01"/><line x1="9" y1="14" x2="9" y2="14.01"/><line x1="15" y1="14" x2="15" y2="14.01"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+                <strong>Department:</strong> {{ student['department'] }}
+            </span>
+            <span class="meta-pill" title="Current Academic Cohort">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                <strong>Academic Year:</strong> Year {{ student['academic_year'] }}
+            </span>
+        </div>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{{ url_for('student_events') }}" class="btn btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Enroll in events
+        </a>
+        <a href="{{ url_for('student_certificate') }}" class="btn btn-outline-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="14" r="3"/></svg>
+            View PCD certificate
+        </a>
+    </div>
+</div>
+
+<!-- 80-HOUR GRADUATION TRACKER (VISUAL CENTERPIECE & DATA VISUALIZATION) -->
+<div class="pcd-meter-card">
+    <div class="pcd-meter-header">
+        <div class="pcd-meter-title">
+            <h3>PCD graduation clearance status (80 hours requirement)</h3>
+            <p>Academic Regulation Clause 4.2 &bull; Prerequisite for undergraduate graduation clearance and placement eligibility</p>
+        </div>
+        <div>
+            {% if is_completed %}
+                <div class="tracker-status-pill cleared">
+                    <span class="status-pulse-dot cleared"></span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>80-Hour clearance met &bull; Degree eligible</span>
+                    {% if completed > required_pcd %}
+                        <span class="surplus-pill">+{{ completed - required_pcd }} extra hrs</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="tracker-status-pill in-progress">
+                    <span class="status-pulse-dot in-progress"></span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Clearance in progress &bull; {{ remaining }} hours remaining</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 80-Hour Animated Progress Track & Milestones -->
+    <div class="pcd-track-wrapper">
+        <div class="pcd-track">
+            <div class="pcd-track-ticks">
+                <span class="track-notch" style="left: 0%;"></span>
+                <span class="track-notch" style="left: 25%;"></span>
+                <span class="track-notch" style="left: 50%;"></span>
+                <span class="track-notch" style="left: 75%;"></span>
+                <span class="track-notch" style="left: 100%;"></span>
+            </div>
+            <div class="pcd-bar {% if is_completed %}completed{% endif %}" id="pcdProgressBar" style="width: 0%;" data-target-width="{{ min(pct, 100) }}%"></div>
+        </div>
+
+        <div class="pcd-ticks">
+            <div class="pcd-tick-item active">
+                <span class="pcd-tick-dot"></span>
+                <span>0h</span>
+            </div>
+            <div class="pcd-tick-item {% if completed >= 20 %}active{% endif %}">
+                <span class="pcd-tick-dot"></span>
+                <span>20h (Year 1)</span>
+            </div>
+            <div class="pcd-tick-item {% if completed >= 40 %}active{% endif %}">
+                <span class="pcd-tick-dot"></span>
+                <span>40h (Midway)</span>
+            </div>
+            <div class="pcd-tick-item {% if completed >= 60 %}active{% endif %}">
+                <span class="pcd-tick-dot"></span>
+                <span>60h (Year 3)</span>
+            </div>
+            <div class="pcd-tick-item {% if completed >= 80 %}active{% endif %}">
+                <span class="pcd-tick-dot"></span>
+                <span>80h (Degree cleared)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Breakdown Data Visualization Bar -->
+    <div class="category-breakdown-bar" title="Hours Distribution across Approved Categories">
+        <div class="category-slice workshop" style="width: 45%;"></div>
+        <div class="category-slice symposium" style="width: 30%;"></div>
+        <div class="category-slice hackathon" style="width: 15%;"></div>
+        <div class="category-slice od" style="width: 10%;"></div>
+    </div>
+    <div class="category-legend">
+        <span><span class="legend-dot" style="background: #1E3A8A;"></span>Workshops &amp; Bootcamps</span>
+        <span><span class="legend-dot" style="background: #0D9488;"></span>Symposiums &amp; Seminars</span>
+        <span><span class="legend-dot" style="background: #B45309;"></span>Hackathons &amp; Expos</span>
+        <span><span class="legend-dot" style="background: #64748B;"></span>On-Duty (OD) Sanctions</span>
+    </div>
+
+    <!-- Four Executive Summary Metric Blocks -->
+    <div class="pcd-stats-row">
+        <div class="pcd-stat-block">
+            <strong>{{ completed }} / {{ required_pcd }} hrs</strong>
+            <span>Cumulative Earned</span>
+        </div>
+        <div class="pcd-stat-block">
+            <strong style="color: var(--svce-navy);">{{ pct }}%</strong>
+            <span>Degree Threshold</span>
+        </div>
+        <div class="pcd-stat-block">
+            {% if completed >= required_pcd %}
+                <strong style="color: var(--svce-teal);">
+                    {% if completed > required_pcd %}+{{ completed - required_pcd }} hrs surplus{% else %}Threshold Reached{% endif %}
+                </strong>
+                <span>Requirement Fulfilled</span>
+            {% else %}
+                <strong style="color: var(--danger);">{{ remaining }} hrs deficit</strong>
+                <span>Remaining to Clear</span>
+            {% endif %}
+        </div>
+        <div class="pcd-stat-block">
+            {% if is_completed %}
+                <strong style="color: var(--svce-teal);">Eligible for Degree</strong>
+                <span>Anna Univ. Regulation</span>
+            {% else %}
+                <strong style="color: var(--warning);">Pending Fulfillment</strong>
+                <span>Academic Audit Status</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Four Academic Metric Cards -->
+<div class="stats-grid">
+    <!-- Card 1: PCD Credits Earned -->
+    <div class="stat-card">
+        <div class="stat-data">
+            <h4>PCD Credits Earned</h4>
+            <div class="stat-value">{{ completed }} <span style="font-size: 0.95rem; font-weight: 500; color: var(--text-muted);">hrs</span></div>
+            <div class="stat-sub">Officially credited to transcript</div>
+        </div>
+        <div class="stat-icon blue" title="PCD Credits">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><polyline points="10 6 14 6 12 11"/></svg>
+        </div>
+    </div>
+
+    <!-- Card 2: Programs Attended -->
+    <div class="stat-card">
+        <div class="stat-data">
+            <h4>Programs Attended</h4>
+            <div class="stat-value">{{ attended_count }}</div>
+            <div class="stat-sub">Verified on faculty roster</div>
+        </div>
+        <div class="stat-icon teal" title="Programs Attended">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+    </div>
+
+    <!-- Card 3: Enrolled Events -->
+    <div class="stat-card">
+        <div class="stat-data">
+            <h4>Enrolled Events</h4>
+            <div class="stat-value">{{ total_reg }}</div>
+            <div class="stat-sub">Upcoming & past registrations</div>
+        </div>
+        <div class="stat-icon amber" title="Enrolled Events">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+    </div>
+
+    <!-- Card 4: Pending Reviews -->
+    <div class="stat-card">
+        <div class="stat-data">
+            <h4>Pending Reviews</h4>
+            <div class="stat-value">{{ pending_req_count }}</div>
+            <div class="stat-sub">PCD claims & OD in review</div>
+        </div>
+        <div class="stat-icon red" title="Pending Reviews">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+    </div>
+</div>
+
+<!-- 2-Column Layout: Available Events & Recent Claims -->
+<div class="content-grid-2">
+    <!-- Left: Events to Earn PCD Hours -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Available Campus Programs (Earn PCD Hours)
+            </div>
+            <a href="{{ url_for('student_events') }}" class="btn btn-outline btn-sm">Browse All</a>
+        </div>
+        <div class="card-body" style="padding: 1rem 1.25rem;">
+            {% if upcoming_events %}
+                <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                    {% for ev in upcoming_events %}
+                        <div style="background: #FFFFFF; border: 1px solid var(--border-main); border-radius: var(--radius-sm); padding: 0.95rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.85rem; flex-wrap: wrap; transition: all var(--transition-fast);">
+                            <div style="flex: 1; min-width: 180px;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                                    <span class="event-category-tag">{{ ev['category'] or 'Workshop' }}</span>
+                                    <span class="hours-pill">+{{ ev['pcd_hours'] }} Hours</span>
+                                </div>
+                                <div style="font-weight: 700; color: var(--svce-navy); font-size: 0.95rem;">
+                                    {{ ev['name'] }}
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                                    <span style="display: inline-flex; align-items: center; gap: 0.25rem;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> {{ ev['event_date'] }}</span>
+                                    <span style="display: inline-flex; align-items: center; gap: 0.25rem;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> {{ ev['start_time'] }}</span>
+                                    <span style="display: inline-flex; align-items: center; gap: 0.25rem;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> {{ ev['venue'] }}</span>
+                                </div>
+                            </div>
+                            <div>
+                                {% if ev['reg_status'] == 'attended' %}
+                                    <span class="badge badge-attended">Attended</span>
+                                {% elif ev['reg_status'] == 'registered' %}
+                                    <span class="badge badge-registered">Registered</span>
+                                {% else %}
+                                    <form method="POST" action="{{ url_for('register_event', event_id=ev['id']) }}" style="margin: 0; padding: 0; background: none; border: none; box-shadow: none;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-primary btn-sm">Register</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                    <p>No upcoming events currently scheduled.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right: Recent PCD Claims & OD Applications -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Recent PCD Claims & On-Duty Passes
+            </div>
+            <a href="{{ url_for('student_requests') }}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if requests %}
+                <div class="table-responsive" style="border: none; border-radius: 0;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Program Details</th>
+                                <th>Status</th>
+                                <th>Pass / Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in requests %}
+                                <tr>
+                                    <td>
+                                        {% if req['type'] == 'PCD' %}
+                                            <span class="badge" style="background: var(--svce-blue-light); color: var(--svce-navy); border: 1px solid var(--svce-blue-border);">PCD Claim</span>
+                                        {% else %}
+                                            <span class="badge" style="background: var(--svce-teal-light); color: var(--svce-teal-dark); border: 1px solid var(--svce-teal-border);">OD Pass</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong style="color: var(--svce-navy); font-size: 0.85rem; display: block;">{{ req['event_name'] }}</strong>
+                                        <span style="font-size: 0.75rem; color: var(--text-muted);">
+                                            {% if req['type'] == 'PCD' %}
+                                                Claim: +{{ req['value_info'] }} Hours
+                                            {% else %}
+                                                Date: {{ req['event_date'] }}
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if req['status'] == 'approved' %}
+                                            <span class="badge badge-approved">Approved</span>
+                                        {% elif req['status'] == 'pending' %}
+                                            <span class="badge badge-pending">In Review</span>
+                                        {% else %}
+                                            <span class="badge badge-rejected">Rejected</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if req['type'] == 'OD' and req['status'] == 'approved' %}
+                                            <a href="{{ url_for('od_slip', req_id=req['id']) }}" class="btn btn-outline-primary btn-sm">
+                                                Print Pass
+                                            </a>
+                                        {% else %}
+                                            <span style="font-size: 0.75rem; color: var(--text-muted);">&mdash;</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                    <p style="margin-bottom: 0.75rem;">No claims submitted yet.</p>
+                    <a href="{{ url_for('student_requests') }}" class="btn btn-primary btn-sm">Claim PCD Hours</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Smooth progress bar fill on load
+document.addEventListener('DOMContentLoaded', () => {
+    const bar = document.getElementById('pcdProgressBar');
+    if (bar) {
+        const target = bar.getAttribute('data-target-width');
+        setTimeout(() => {
+            bar.style.width = target;
+        }, 120);
+    }
+});
+</script>
+{% endblock %}

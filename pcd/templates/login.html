@@ -1,0 +1,622 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to PCD Portal | Sri Venkateswara College of Engineering{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Custom Landing Page Overrides to allow full-bleed hero */
+.main-content {
+    max-width: 100% !important;
+    padding: 0 !important;
+}
+.navbar {
+    display: none; /* Landing page uses its own integrated transparent floating navbar */
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="landing-body">
+
+    <!-- 1. TRANSPARENT FLOATING NAVIGATION BAR -->
+    <header class="landing-navbar" id="landingNavbar">
+        <div class="landing-nav-inner">
+            <a href="#hero-section" class="landing-brand">
+                <div class="landing-brand-crest">
+                    <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
+                        <path d="M10 32C13 38 18 41 24 41C30 41 35 38 38 32C34.5 35.5 29.5 38 24 38C18.5 38 13.5 35.5 10 32Z" fill="#D8AA4A"/>
+                        <path d="M24 7C24 7 19 16 19 25C19 29.5 21 33 24 35C27 33 29 29.5 29 25C29 16 24 7 24 7Z" fill="#D8AA4A"/>
+                        <path d="M20 12C20 12 11 18 11 27C11 31.5 14 35.5 18 37C15.5 34.5 14.5 30.5 15.5 26.5C16.5 21.5 20 17 20 12Z" fill="#2563EB"/>
+                        <path d="M28 12C28 12 37 18 37 27C37 31.5 34 35.5 30 37C32.5 34.5 33.5 30.5 32.5 26.5C31.5 21.5 28 17 28 12Z" fill="#2563EB"/>
+                        <circle cx="24" cy="25" r="2.5" fill="#FFFFFF"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="landing-brand-title">SVCE &bull; PCD</div>
+                    <div class="landing-brand-sub">Autonomous &bull; Anna University</div>
+                </div>
+            </a>
+
+            <!-- Desktop Nav Menu -->
+            <nav class="landing-nav-menu" id="landingNavMenu">
+                <a href="#hero-section" class="landing-nav-link active">Home</a>
+                <a href="#why-clubs-matter" class="landing-nav-link">Why Clubs Matter</a>
+                <a href="#progression" class="landing-nav-link">Student Journey</a>
+                <a href="#about-pcd" class="landing-nav-link">PCD Platform</a>
+                <a href="#events-preview" class="landing-nav-link">Events</a>
+            </nav>
+
+            <div style="display: flex; align-items: center; gap: 0.85rem;">
+                <a href="#login-section" class="landing-login-btn">
+                    Member Login
+                </a>
+                <button class="landing-mobile-toggle" onclick="document.getElementById('landingNavMenu').classList.toggle('open')" aria-label="Toggle navigation">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. CINEMATIC HERO SECTION WITH ATTACHED SVCE CAMPUS IMAGE -->
+    <section class="landing-hero" id="hero-section">
+        <div class="hero-background-wrapper">
+            <img src="{{ url_for('static', filename='images/svce_campus.jpg') }}" alt="Sri Venkateswara College of Engineering Campus Entrance" class="hero-bg-image">
+            <div class="hero-overlay"></div>
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Sri Venkateswara College of Engineering
+            </div>
+
+            <h1 class="hero-headline">
+                Your degree teaches you.<br>
+                <span class="gold">Your experiences shape you.</span>
+            </h1>
+
+            <p class="hero-subtext">
+                College is more than classrooms and exams. It's where you explore, collaborate, take initiative, and discover what you're truly capable of.
+            </p>
+
+            <div class="hero-cta-group">
+                <a href="#about-pcd" class="btn btn-gold btn-lg">
+                    Explore PCD &rarr;
+                </a>
+                <a href="#login-section" class="btn btn-outline-gold btn-lg">
+                    Member Login
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <a href="#why-clubs-matter" class="hero-scroll-indicator" aria-label="Scroll down to explore">
+            <span>Scroll to explore</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>
+            </svg>
+        </a>
+    </section>
+
+    <!-- 3. WHY CLUBS MATTER SECTION -->
+    <section class="section-editorial" id="why-clubs-matter">
+        <div class="section-inner">
+            <div class="section-header-editorial reveal-on-scroll">
+                <span class="section-label">Perspective</span>
+                <h2 class="section-title-large">College happens outside the classroom, too.</h2>
+                <p class="section-lead">
+                    Some of the most valuable things you learn in college don't come from textbooks. They come from the people you meet, the things you try, the responsibilities you take, and the experiences you create.
+                </p>
+            </div>
+
+            <div class="themes-grid">
+                <!-- Theme 01 -->
+                <div class="theme-card reveal-on-scroll reveal-delay-1">
+                    <div class="theme-num">01</div>
+                    <div>
+                        <h3 class="theme-title">Beyond Academics</h3>
+                        <p class="theme-desc">
+                            Learn skills and explore interests outside your curriculum. Dive into hands-on domains—from generative artificial intelligence to autonomous robotics and enterprise system architecture.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Theme 02 -->
+                <div class="theme-card reveal-on-scroll reveal-delay-2">
+                    <div class="theme-num">02</div>
+                    <div>
+                        <h3 class="theme-title">Collaboration</h3>
+                        <p class="theme-desc">
+                            Work with diverse peers, cross-functional teams, share bold ideas, and create things together that none of you could have built alone.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Theme 03 -->
+                <div class="theme-card reveal-on-scroll reveal-delay-3">
+                    <div class="theme-num">03</div>
+                    <div>
+                        <h3 class="theme-title">Confidence</h3>
+                        <p class="theme-desc">
+                            Speak on stage, organize state-level symposiums, present technical papers to faculty, lead student committees, and take proactive initiative.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Theme 04 -->
+                <div class="theme-card reveal-on-scroll reveal-delay-4">
+                    <div class="theme-num">04</div>
+                    <div>
+                        <h3 class="theme-title">Real Experience</h3>
+                        <p class="theme-desc">
+                            Turn theoretical textbook knowledge into verified practical credentials through industry hackathons, real workshops, and on-duty internships.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. "YOU DON'T NEED TO KNOW EVERYTHING" SECTION -->
+    <section class="section-manifesto">
+        <div class="manifesto-inner reveal-on-scroll">
+            <div class="manifesto-gold-line"></div>
+            <h2 class="manifesto-headline">
+                You don't need to know everything.<br>
+                <span style="color: var(--svce-gold);">You just need to start somewhere.</span>
+            </h2>
+            <p class="manifesto-subtext">
+                Clubs aren't just for people who already have all the skills. They're safe, vibrant spaces to learn, experiment, make mistakes, meet people, and grow together.
+            </p>
+        </div>
+    </section>
+
+    <!-- 5. WHAT HAPPENS WHEN YOU PARTICIPATE? (PROGRESSION TIMELINE) -->
+    <section class="section-timeline" id="progression">
+        <div class="section-inner">
+            <div style="text-align: center; max-width: 720px; margin: 0 auto;" class="reveal-on-scroll">
+                <span class="section-label">Evolution</span>
+                <h2 class="section-title-large">What happens when you participate?</h2>
+                <p class="section-lead">
+                    Every event you attend and every initiative you drive compounds into your personal, academic, and professional evolution.
+                </p>
+            </div>
+
+            <div class="timeline-track">
+                <!-- Step 1 -->
+                <div class="timeline-step reveal-on-scroll reveal-delay-1">
+                    <div class="timeline-node">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </div>
+                    <div>
+                        <div class="timeline-step-title">01 &bull; Explore</div>
+                        <p class="timeline-step-desc">
+                            Attend orientation sessions, discover student clubs, and find the fields that spark your curiosity.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="timeline-step reveal-on-scroll reveal-delay-2">
+                    <div class="timeline-node">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                    <div>
+                        <div class="timeline-step-title">02 &bull; Participate</div>
+                        <p class="timeline-step-desc">
+                            Enroll in technical bootcamps, workshops, and coding challenges to earn verified PCD hours.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="timeline-step reveal-on-scroll reveal-delay-3">
+                    <div class="timeline-node">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <div>
+                        <div class="timeline-step-title">03 &bull; Collaborate</div>
+                        <p class="timeline-step-desc">
+                            Form project teams with peers across engineering departments and organize college-level symposiums.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="timeline-step reveal-on-scroll reveal-delay-4">
+                    <div class="timeline-node">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                    </div>
+                    <div>
+                        <div class="timeline-step-title">04 &bull; Grow</div>
+                        <p class="timeline-step-desc">
+                            Clear your mandatory 80 PCD graduation threshold with certified leadership and career-ready confidence.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. ABOUT PCD (PERSONALITY AND CHARACTER DEVELOPMENT) -->
+    <section class="section-about" id="about-pcd">
+        <div class="section-inner">
+            <div class="about-grid">
+                <div class="reveal-on-scroll">
+                    <span class="section-label">Institutional Framework</span>
+                    <h2 class="section-title-large">More than a club.<br>A space to grow.</h2>
+                    <p style="font-size: 1.05rem; line-height: 1.7; color: var(--text-body); margin-bottom: 1.5rem;">
+                        PCD (Personality and Character Development) at SVCE provides structured opportunities for students to participate, collaborate, organize, explore new ideas, and develop skills through club activities and experiences.
+                    </p>
+                    <div style="background: #FFFFFF; border-left: 4px solid var(--svce-gold); padding: 1rem 1.25rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; box-shadow: var(--shadow-xs);">
+                        <strong style="color: var(--svce-navy); font-size: 0.95rem;">Academic Regulation Clause 4.2</strong>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; margin-bottom: 0;">
+                            Undergraduate candidates must accrue 80 verified activity hours across semesters to fulfill graduation clearance and placement requirements.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="about-pillars-grid reveal-on-scroll reveal-delay-2">
+                    <div class="pillar-item">
+                        <span class="pillar-bullet"></span>
+                        <span>Technical Workshops</span>
+                    </div>
+                    <div class="pillar-item">
+                        <span class="pillar-bullet"></span>
+                        <span>Hackathons & Expos</span>
+                    </div>
+                    <div class="pillar-item">
+                        <span class="pillar-bullet"></span>
+                        <span>Team Activities</span>
+                    </div>
+                    <div class="pillar-item">
+                        <span class="pillar-bullet"></span>
+                        <span>Student Initiatives</span>
+                    </div>
+                    <div class="pillar-item">
+                        <span class="pillar-bullet"></span>
+                        <span>Inter-College Collabs</span>
+                    </div>
+                    <div class="pillar-item">
+                        <span class="pillar-bullet"></span>
+                        <span>Leadership Programs</span>
+                    </div>
+                    <div class="pillar-item" style="grid-column: 1 / -1;">
+                        <span class="pillar-bullet"></span>
+                        <span>On-Duty (OD) Academic Sanctions</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. EVENTS PREVIEW -->
+    <section class="section-events-preview" id="events-preview">
+        <div class="section-inner">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;" class="reveal-on-scroll">
+                <div>
+                    <span class="section-label">Campus Opportunities</span>
+                    <h2 class="section-title-large" style="margin-bottom: 0.25rem;">Upcoming Events & Programs</h2>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Verified workshops and hackathons organized by SVCE departments.</p>
+                </div>
+                <a href="#login-section" class="btn btn-outline-primary">
+                    View Full Schedule & Register &rarr;
+                </a>
+            </div>
+
+            <div class="preview-grid">
+                <!-- Event 1 (Actual from database) -->
+                <div class="event-card reveal-on-scroll reveal-delay-1">
+                    <div class="event-card-top">
+                        <span class="event-category-tag">Workshop</span>
+                        <span class="hours-pill">+5 PCD Hours</span>
+                    </div>
+                    <div class="event-card-body">
+                        <h3 class="event-title">Cloud Computing Masterclass</h3>
+                        <p class="event-desc">Comprehensive hands-on session on AWS architecture, containerization, and microservices.</p>
+                        <div class="event-meta-list">
+                            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Date: <strong>Nov 25, 2026</strong></span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                <span>Time: <strong>10:00 &ndash; 16:00</strong></span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <span>Venue: <strong>Cloud Computing Lab</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="event-card-footer">
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Enrollment open</span>
+                        <a href="#login-section" class="btn btn-primary btn-sm">Sign in to register</a>
+                    </div>
+                </div>
+
+                <!-- Event 2 (Actual from database) -->
+                <div class="event-card reveal-on-scroll reveal-delay-2">
+                    <div class="event-card-top">
+                        <span class="event-category-tag">Workshop</span>
+                        <span class="hours-pill">+3 PCD Hours</span>
+                    </div>
+                    <div class="event-card-body">
+                        <h3 class="event-title">AI &amp; Deep Learning Workshop</h3>
+                        <p class="event-desc">Hands-on practical session covering neural networks, PyTorch workflows, and vision models.</p>
+                        <div class="event-meta-list">
+                            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Date: <strong>Sept 20, 2026</strong></span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                <span>Time: <strong>10:00 &ndash; 13:00</strong></span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <span>Venue: <strong>Computing Lab 1</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="event-card-footer">
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Enrollment open</span>
+                        <a href="#login-section" class="btn btn-primary btn-sm">Sign in to register</a>
+                    </div>
+                </div>
+
+                <!-- Event 3 (Actual from database) -->
+                <div class="event-card reveal-on-scroll reveal-delay-3">
+                    <div class="event-card-top">
+                        <span class="event-category-tag">Symposium</span>
+                        <span class="hours-pill">+8 PCD Hours</span>
+                    </div>
+                    <div class="event-card-body">
+                        <h3 class="event-title">Tech Symposium 2026</h3>
+                        <p class="event-desc">Annual flagship technical symposium featuring project exhibitions, code sprints, and keynotes.</p>
+                        <div class="event-meta-list">
+                            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Date: <strong>Sept 15, 2026</strong></span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                <span>Time: <strong>09:00 &ndash; 17:00</strong></span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.35rem;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <span>Venue: <strong>Main Auditorium</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="event-card-footer">
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Campus Keynote</span>
+                        <a href="#login-section" class="btn btn-primary btn-sm">Sign in to register</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. INTEGRATED SPLIT-SCREEN LOGIN & REGISTRATION SECTION -->
+    <section class="section-login" id="login-section">
+        <div class="section-inner">
+            <div style="text-align: center; margin-bottom: 2rem;" class="reveal-on-scroll">
+                <span class="section-label">Portal Access</span>
+                <h2 class="section-title-large">Account sign in</h2>
+                <p style="color: var(--text-muted); font-size: 0.9375rem;">Sign in to manage event participation and track 80-hour PCD graduation clearance</p>
+            </div>
+
+            <div class="login-container-card login-single-col reveal-on-scroll">
+                <!-- Right Interactive Form Side (Clean, Welcoming & Production-Ready) -->
+                <div class="login-form-side">
+                    <div class="auth-tabs-row">
+                        <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="showAuthTab('login')">
+                            Student / Faculty Login
+                        </button>
+                        <button type="button" class="auth-tab-btn" id="tabRegisterBtn" onclick="showAuthTab('register')">
+                            New Registration
+                        </button>
+                    </div>
+
+                    <!-- LOGIN TAB -->
+                    <div id="loginTab">
+                        <div style="margin-bottom: 1.25rem;">
+                            <h3 style="font-size: 1.125rem; color: var(--svce-navy); font-weight: 600;">Sign in to PCD portal</h3>
+                            <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.15rem;">
+                                Enter your Roll Number or Employee ID to continue
+                            </p>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="form-group">
+                                <label class="form-label" for="username">Roll Number / Employee ID *</label>
+                                <input type="text" id="username" name="username" class="form-control" placeholder="e.g. STU001 or FAC001" required autofocus>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="login_password">Password *</label>
+                                <div class="password-field-wrapper">
+                                    <input type="password" id="login_password" name="password" class="form-control" placeholder="Enter your password" required>
+                                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login_password', this)" title="Toggle password visibility" aria-label="Toggle password visibility">
+                                        <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <svg class="eye-closed" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-size: 0.95rem; margin-top: 0.5rem;">
+                                Sign In to PCD Portal &rarr;
+                            </button>
+                        </form>
+
+                        {% if config.DEBUG %}
+                        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed var(--border-hairline); text-align: center;">
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+                                Quick-Login Demo Shortcuts (Debug Mode)
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+                                <a href="{{ url_for('quick_login', role='student') }}" class="btn btn-outline btn-sm" style="font-size: 0.75rem;">Student (STU001)</a>
+                                <a href="{{ url_for('quick_login', role='faculty') }}" class="btn btn-outline btn-sm" style="font-size: 0.75rem;">Faculty (FAC001)</a>
+                                <a href="{{ url_for('quick_login', role='admin') }}" class="btn btn-outline btn-sm" style="font-size: 0.75rem;">Admin (ADMIN001)</a>
+                            </div>
+                        </div>
+                        {% endif %}
+
+
+                    </div>
+
+                    <!-- REGISTRATION TAB -->
+                    <div id="registerTab" style="display: none;">
+                        <div style="margin-bottom: 1.25rem;">
+                            <h3 style="font-size: 1.125rem; color: var(--svce-navy); font-weight: 600;">Create account</h3>
+                            <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 0.15rem;">
+                                Register for official SVCE PCD activity tracking
+                            </p>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="form-group">
+                                <label class="form-label">Account Role</label>
+                                <!-- Faculty accounts are created by administrators only. Self-registration is students-only. -->
+                                <input type="hidden" name="role" value="student">
+                                <div class="form-select" style="pointer-events:none; background:#f8f9fa; color:#6c757d;">
+                                    Undergraduate Student
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" id="rollLabel">Roll Number *</label>
+                                <input type="text" name="username" class="form-control" placeholder="e.g. STU006" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" name="name" class="form-control" placeholder="e.g. Rahul Sharma" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Department *</label>
+                                <select name="department" class="form-select" required>
+                                    <option value="Computer Science & Engg">Computer Science & Engg</option>
+                                    <option value="Information Technology">Information Technology</option>
+                                    <option value="Electronics & Comm">Electronics & Comm</option>
+                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                    <option value="Civil Engineering">Civil Engineering</option>
+                                    <option value="Electrical Engineering">Electrical Engineering</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="yearGroup">
+                                <label class="form-label">Academic Year</label>
+                                <select name="academic_year" class="form-select">
+                                    <option value="1">1st Year (Sem 1-2)</option>
+                                    <option value="2">2nd Year (Sem 3-4)</option>
+                                    <option value="3">3rd Year (Sem 5-6)</option>
+                                    <option value="4" selected>4th Year (Sem 7-8)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Password *</label>
+                                <div class="password-field-wrapper">
+                                    <input type="password" id="reg_password" name="password" class="form-control" placeholder="Choose a password" required minlength="8">
+                                    <div class="form-text" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">Must be at least 8 characters with uppercase, lowercase, digit, and special symbol.</div>
+                                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg_password', this)" title="Toggle password visibility" aria-label="Toggle password visibility">
+                                        <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <svg class="eye-closed" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-gold" style="width: 100%; padding: 0.75rem; font-size: 0.95rem; margin-top: 0.5rem;">
+                                Register Account &rarr;
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+// Tab Switching
+function showAuthTab(tab) {
+    if (tab === 'login') {
+        document.getElementById('loginTab').style.display = 'block';
+        document.getElementById('registerTab').style.display = 'none';
+        document.getElementById('tabLoginBtn').classList.add('active');
+        document.getElementById('tabRegisterBtn').classList.remove('active');
+    } else {
+        document.getElementById('loginTab').style.display = 'none';
+        document.getElementById('registerTab').style.display = 'block';
+        document.getElementById('tabLoginBtn').classList.remove('active');
+        document.getElementById('tabRegisterBtn').classList.add('active');
+    }
+}
+
+// Role toggle for student/faculty in registration
+function toggleYearField(role) {
+    const yearGroup = document.getElementById('yearGroup');
+    const rollLabel = document.getElementById('rollLabel');
+    if (role === 'faculty') {
+        yearGroup.style.display = 'none';
+        rollLabel.textContent = 'Faculty Employee ID *';
+    } else {
+        yearGroup.style.display = 'block';
+        rollLabel.textContent = 'Roll Number *';
+    }
+}
+
+// Password Visibility Toggle with SVG Icon Switch
+function togglePasswordVisibility(fieldId, btn) {
+    const field = document.getElementById(fieldId);
+    if (!field) return;
+    const isPassword = field.type === 'password';
+    field.type = isPassword ? 'text' : 'password';
+    if (btn) {
+        const openIcon = btn.querySelector('.eye-open');
+        const closedIcon = btn.querySelector('.eye-closed');
+        if (openIcon && closedIcon) {
+            openIcon.style.display = isPassword ? 'none' : 'block';
+            closedIcon.style.display = isPassword ? 'block' : 'none';
+        }
+    }
+}
+
+// Navbar dynamic scroll background & ScrollSpy for active nav indicator
+window.addEventListener('scroll', () => {
+    const navbar = document.getElementById('landingNavbar');
+    if (navbar) {
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    }
+
+    const sections = ['hero-section', 'why-clubs-matter', 'progression', 'about-pcd', 'events-preview'];
+    const scrollPos = window.scrollY + 140;
+
+    sections.forEach(secId => {
+        const sec = document.getElementById(secId);
+        if (sec) {
+            const top = sec.offsetTop;
+            const height = sec.offsetHeight;
+            if (scrollPos >= top && scrollPos < top + height) {
+                document.querySelectorAll('.landing-nav-link').forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${secId}`) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}PCD Completion Certificate & Official Transcript | SVCE{% endblock %}
+
+{% block extra_css %}
+<style>
+.cert-wrapper {
+    max-width: 900px;
+    margin: 1.5rem auto 3.5rem;
+}
+.cert-container {
+    background: #FFFFFF;
+    border: 8px double var(--svce-navy);
+    outline: 1px solid var(--svce-gold);
+    outline-offset: -4px;
+    border-radius: var(--radius-xs);
+    padding: 3.5rem 3rem;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    text-align: center;
+}
+.cert-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-25deg);
+    font-family: 'Cinzel', serif;
+    font-size: 4.5rem;
+    font-weight: 700;
+    color: rgba(15, 40, 86, 0.025);
+    pointer-events: none;
+    letter-spacing: 6px;
+    white-space: nowrap;
+}
+.cert-crest-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--svce-navy);
+    border-radius: var(--radius-sm);
+    background: #FFFFFF;
+}
+.cert-inst-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.625rem;
+    font-weight: 700;
+    color: var(--svce-navy);
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+}
+.cert-inst-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 0.25rem;
+}
+.cert-title-badge {
+    display: inline-block;
+    margin: 1.5rem 0 1.25rem;
+    padding: 0.4rem 1.75rem;
+    background: var(--svce-navy);
+    color: #FFFFFF;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    border-radius: var(--radius-xs);
+}
+.cert-body-text {
+    font-size: 1.05rem;
+    color: #334155;
+    line-height: 1.8;
+    max-width: 720px;
+    margin: 0 auto 1.75rem;
+}
+.cert-student-name {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #102344;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-color: #D8AA4A;
+    margin: 0.65rem 0;
+    display: block;
+}
+.cert-status-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 2.25rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+.cert-status-box.completed {
+    background: #ECFDF5;
+    color: #065F46;
+    border: 2px solid #10B981;
+}
+.cert-status-box.provisional {
+    background: #FFFBEB;
+    color: #92400E;
+    border: 2px solid #F59E0B;
+}
+.cert-transcript-table {
+    width: 100%;
+    margin: 1.5rem 0 2.5rem;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    text-align: left;
+}
+.cert-transcript-table th {
+    background: #F1F5F9;
+    padding: 0.7rem 0.95rem;
+    border-bottom: 2px solid #102344;
+    color: #102344;
+    font-weight: 800;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+.cert-transcript-table td {
+    padding: 0.7rem 0.95rem;
+    border-bottom: 1px solid var(--border-main);
+    color: var(--text-body);
+}
+.cert-signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2rem;
+    margin-top: 3.5rem;
+    text-align: center;
+}
+.cert-sig-line {
+    border-top: 1.5px solid #102344;
+    padding-top: 0.55rem;
+    font-size: 0.825rem;
+    font-weight: 700;
+    color: #102344;
+}
+@media print {
+    .cert-wrapper {
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+    .cert-container {
+        border: 4px double #000 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        padding: 2rem !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cert-wrapper">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;" class="btn-print">
+        <a href="{% if g.user['role'] == 'student' %}{{ url_for('student_dashboard') }}{% else %}{{ url_for('faculty_students') }}{% endif %}" class="btn btn-outline btn-sm">
+            &larr; Back to Dashboard
+        </a>
+        <button type="button" onclick="window.print()" class="btn btn-gold btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save Certificate
+        </button>
+    </div>
+
+    <div class="cert-container">
+        <div class="cert-watermark">SVCE PCD VERIFIED</div>
+
+        <!-- Official SVCE Emblem -->
+        <div class="cert-crest-icon">
+            <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+                <path d="M10 32C13 38 18 41 24 41C30 41 35 38 38 32C34.5 35.5 29.5 38 24 38C18.5 38 13.5 35.5 10 32Z" fill="#D8AA4A"/>
+                <path d="M24 7C24 7 19 16 19 25C19 29.5 21 33 24 35C27 33 29 29.5 29 25C29 16 24 7 24 7Z" fill="#D8AA4A"/>
+                <path d="M20 12C20 12 11 18 11 27C11 31.5 14 35.5 18 37C15.5 34.5 14.5 30.5 15.5 26.5C16.5 21.5 20 17 20 12Z" fill="#2563EB"/>
+                <path d="M28 12C28 12 37 18 37 27C37 31.5 34 35.5 30 37C32.5 34.5 33.5 30.5 32.5 26.5C31.5 21.5 28 17 28 12Z" fill="#2563EB"/>
+                <circle cx="24" cy="25" r="2.5" fill="#FFFFFF"/>
+            </svg>
+        </div>
+
+        <div class="cert-inst-title">SRI VENKATESWARA COLLEGE OF ENGINEERING</div>
+        <div class="cert-inst-sub">Autonomous Institution &bull; Affiliated to Anna University &bull; Approved by AICTE</div>
+        <div style="font-size: 0.75rem; color: #64748B; margin-top: 0.2rem; font-weight: 500;">
+            Pennalur, Sriperumbudur Tk - 602 117, Tamil Nadu
+        </div>
+
+        <div class="cert-title-badge">
+            Certificate of Personality and Character Development
+        </div>
+
+        <div class="cert-body-text">
+            This is to certify that
+            <span class="cert-student-name">{{ student['name'] }}</span>
+            holding Roll Number <strong>{{ student['username'] }}</strong>, registered in the Department of 
+            <strong>{{ student['department'] }}</strong> (Academic Year {{ student['academic_year'] }}), has actively participated in prescribed technical workshops, hackathons, and personality and character development programs and earned
+        </div>
+
+        <div>
+            {% if student['cumulative_pcd'] >= required_pcd %}
+                <div class="cert-status-box completed">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>{{ student['cumulative_pcd'] }} PCD Hours Credited &bull; Graduation Requirement Fully Met</span>
+                </div>
+            {% else %}
+                <div class="cert-status-box provisional">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>{{ student['cumulative_pcd'] }} of {{ required_pcd }} Hours &bull; Interim Activity Record</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Activity Transcript -->
+        <div style="text-align: left; margin-top: 1rem;">
+            <h4 style="font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 800; color: #102344; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                Official Activity Transcript
+            </h4>
+            {% if records %}
+                <table class="cert-transcript-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Event Name</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>PCD Hours</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in records %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><strong style="color: #102344;">{{ r['event_name'] }}</strong></td>
+                                <td>{{ r['category'] or 'Workshop' }}</td>
+                                <td>{{ r['event_date'] }}</td>
+                                <td>{{ r['venue'] }}</td>
+                                <td><strong style="color: #102344;">+{{ r['hours'] }} hrs</strong></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="font-size: 0.85rem; color: var(--text-muted); padding: 1rem 0;">No approved PCD activities on record yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Institutional Signatures -->
+        <div class="cert-signatures">
+            <div>
+                <div class="cert-sig-line">
+                    Faculty Coordinator<br>
+                    <span style="font-weight: normal; color: var(--text-muted); font-size: 0.75rem;">SVCE PCD Cell</span>
+                </div>
+            </div>
+            <div>
+                <div class="cert-sig-line">
+                    Head of Department<br>
+                    <span style="font-weight: normal; color: var(--text-muted); font-size: 0.75rem;">Dept. of {{ student['department'] }}</span>
+                </div>
+            </div>
+            <div>
+                <div class="cert-sig-line">
+                    Principal / Dean<br>
+                    <span style="font-weight: normal; color: var(--text-muted); font-size: 0.75rem;">Head of Institution, SVCE</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

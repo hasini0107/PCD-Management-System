@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SVCE PCD Portal{% endblock %} | Sri Venkateswara College of Engineering</title>
+    
+    <!-- Google Fonts: Inter, JetBrains Mono & Cinzel for Institutional Dignity -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Top Institutional Academic Bar -->
+    <div class="top-bar">
+        <div class="top-bar-container">
+            <div>
+                <strong>SRI VENKATESWARA COLLEGE OF ENGINEERING</strong> &bull; <span class="top-bar-gold">Autonomous &bull; Affiliated to Anna University</span> &bull; Personality and Character Development (PCD) Cell
+            </div>
+            <div>
+                Mandatory Graduation Requirement: <strong class="top-bar-gold">80 Verified PCD Hours</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="{% if g.user and g.user['role'] == 'faculty' %}{{ url_for('faculty_dashboard') }}{% elif g.user and g.user['role'] == 'admin' %}{{ url_for('admin_dashboard') }}{% elif g.user %}{{ url_for('student_dashboard') }}{% else %}{{ url_for('login') }}{% endif %}" class="nav-brand">
+                <div class="brand-crest" title="Sri Venkateswara College of Engineering (SVCE)">
+                    <!-- Official SVCE Lotus-Flame Emblem (No Stars) -->
+                    <svg width="30" height="30" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 32C13 38 18 41 24 41C30 41 35 38 38 32C34.5 35.5 29.5 38 24 38C18.5 38 13.5 35.5 10 32Z" fill="#D8AA4A"/>
+                        <path d="M24 7C24 7 19 16 19 25C19 29.5 21 33 24 35C27 33 29 29.5 29 25C29 16 24 7 24 7Z" fill="#D8AA4A"/>
+                        <path d="M20 12C20 12 11 18 11 27C11 31.5 14 35.5 18 37C15.5 34.5 14.5 30.5 15.5 26.5C16.5 21.5 20 17 20 12Z" fill="#2563EB"/>
+                        <path d="M28 12C28 12 37 18 37 27C37 31.5 34 35.5 30 37C32.5 34.5 33.5 30.5 32.5 26.5C31.5 21.5 28 17 28 12Z" fill="#2563EB"/>
+                        <circle cx="24" cy="25" r="2.5" fill="#FFFFFF"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">SVCE PCD PORTAL</span>
+                    <span class="brand-subtitle">Autonomous &bull; Anna University &bull; Regulation 4.2</span>
+                </div>
+            </a>
+
+            {% if g.user %}
+            <nav class="nav-links" id="navLinks">
+                {% if g.user['role'] == 'student' %}
+                    <a href="{{ url_for('student_dashboard') }}" class="nav-link {% if request.endpoint == 'student_dashboard' %}active{% endif %}">
+                        Dashboard
+                    </a>
+                    <a href="{{ url_for('student_events') }}" class="nav-link {% if request.endpoint == 'student_events' %}active{% endif %}">
+                        Events & Workshops
+                    </a>
+                    <a href="{{ url_for('student_requests') }}" class="nav-link {% if request.endpoint == 'student_requests' %}active{% endif %}">
+                        Claims & OD Passes
+                    </a>
+                    <a href="{{ url_for('student_history') }}" class="nav-link {% if request.endpoint == 'student_history' %}active{% endif %}">
+                        Activity Ledger
+                    </a>
+                    <a href="{{ url_for('student_certificate') }}" class="nav-link {% if request.endpoint == 'student_certificate' %}active{% endif %}">
+                        PCD Certificate
+                    </a>
+                {% elif g.user['role'] == 'faculty' %}
+                    <a href="{{ url_for('faculty_dashboard') }}" class="nav-link {% if request.endpoint == 'faculty_dashboard' %}active{% endif %}">
+                        Dashboard
+                    </a>
+                    <a href="{{ url_for('faculty_events') }}" class="nav-link {% if request.endpoint in ['faculty_events', 'create_event', 'edit_event', 'event_attendees'] %}active{% endif %}">
+                        Campus Events
+                    </a>
+                    <a href="{{ url_for('faculty_students') }}" class="nav-link {% if request.endpoint in ['faculty_students', 'faculty_view_certificate'] %}active{% endif %}">
+                        Student Directory
+                    </a>
+                    <a href="{{ url_for('faculty_requests') }}" class="nav-link {% if request.endpoint == 'faculty_requests' %}active{% endif %}">
+                        Review Desk
+                        {% if pending_count and pending_count > 0 %}
+                            <span class="nav-badge">{{ pending_count }}</span>
+                        {% endif %}
+                    </a>
+                {% elif g.user['role'] == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if request.endpoint in ['admin_dashboard', 'admin.admin_dashboard'] %}active{% endif %}">
+                        Overview
+                    </a>
+                    <a href="{{ url_for('admin_faculty') }}" class="nav-link {% if request.endpoint in ['admin_faculty', 'admin.admin_faculty'] %}active{% endif %}">
+                        Faculty Provisioning
+                    </a>
+                    <a href="{{ url_for('admin_users') }}" class="nav-link {% if request.endpoint in ['admin_users', 'admin.admin_users'] %}active{% endif %}">
+                        User Directory
+                    </a>
+                    <a href="{{ url_for('admin_audit_logs') }}" class="nav-link {% if request.endpoint in ['admin_audit_logs', 'admin.admin_audit_logs'] %}active{% endif %}">
+                        Security & Audit
+                    </a>
+                {% endif %}
+            </nav>
+
+            <div class="nav-user">
+                <div class="user-chip">
+                    <div class="user-avatar {{ g.user['role'] }}">
+                        {{ g.user['username'][:2] }}
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name">{{ g.user_profile['name'] if g.user_profile else g.user['username'] }}</span>
+                        <span class="user-role-badge">
+                            {{ g.user['role'] | capitalize }} &bull; {{ g.user['username'] }}
+                        </span>
+                    </div>
+                </div>
+                <form method="post" action="{{ url_for('logout') }}" style="margin:0;display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-logout" title="Sign Out of PCD Portal" style="background:none;border:none;cursor:pointer;font-family:inherit;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Sign Out
+                </button>
+                </form>
+            </div>
+
+            <button class="mobile-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+            {% else %}
+            <div class="nav-guest">
+                <a href="{{ url_for('login') }}#login-section" class="btn btn-primary btn-sm">Member Sign In</a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Flash Notification Alerts (Toasts) -->
+    <div class="flash-wrapper" id="flashWrapper">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }}">
+                        <span>{{ message }}</span>
+                        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close notification">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Page Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- SVCE Institutional Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div>
+                <strong>Sri Venkateswara College of Engineering (SVCE)</strong><br>
+                <span style="font-size: 0.75rem; color: #94A3B8;">An Autonomous Institution &bull; Affiliated to Anna University &bull; Pennalur, Sriperumbudur Tk - 602 117</span>
+            </div>
+            <div style="text-align: right;">
+                <span class="top-bar-gold" style="font-weight: 700;">Personality and Character Development (PCD) Portal</span><br>
+                <span style="font-size: 0.75rem; color: #94A3B8;">Mandatory 80 Activity Hours Graduation Clearance &bull; Regulation 4.2</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Animation & Counter Engine -->
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Auto-dismiss flash alerts after 5 seconds
+        const alerts = document.querySelectorAll('.flash-wrapper .alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-10px)';
+                alert.style.transition = 'all 0.35s ease-out';
+                setTimeout(() => alert.remove(), 350);
+            }, 5000);
+        });
+
+        // Scroll Reveal Observer
+        const revealElements = document.querySelectorAll('.reveal-on-scroll');
+        if ('IntersectionObserver' in window && revealElements.length > 0) {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            revealElements.forEach(el => observer.observe(el));
+        } else {
+            revealElements.forEach(el => el.classList.add('is-visible'));
+        }
+
+        // Animated Number Counters
+        const counterElements = document.querySelectorAll('.stat-value');
+        counterElements.forEach(el => {
+            const text = el.innerText.trim();
+            const num = parseFloat(text.replace(/[^0-9.]/g, ''));
+            if (!isNaN(num) && num > 0 && num < 10000 && !text.includes('/')) {
+                let start = 0;
+                const duration = 1200;
+                const startTime = performance.now();
+                const step = (now) => {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easeProgress = 1 - Math.pow(1 - progress, 3);
+                    const current = Math.floor(easeProgress * num);
+                    if (text.includes('hrs')) {
+                        el.innerHTML = current + ' <span style="font-size: 0.95rem; font-weight: 500; color: var(--text-muted);">hrs</span>';
+                    } else if (text.includes('%')) {
+                        el.innerText = current + '%';
+                    } else {
+                        el.innerText = current;
+                    }
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    }
+                };
+                requestAnimationFrame(step);
+            }
+        });
+    });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

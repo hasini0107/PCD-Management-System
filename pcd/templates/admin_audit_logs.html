@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}System Audit Logs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <h1>Institutional Security & Audit Trail</h1>
+        <p>Immutable forensic record of logins, event publications, attendance updates, and review sanctions.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">&larr; Back to Dashboard</a>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="card" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem;">
+    <form method="GET" action="{{ url_for('admin_audit_logs') }}" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 240px;">
+            <input type="text" name="action" class="form-control" placeholder="Search by action keyword (e.g. LOGIN, ATTENDANCE, PCD)..." value="{{ action_filter }}">
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Filter Logs
+        </button>
+        {% if action_filter %}
+        <a href="{{ url_for('admin_audit_logs') }}" class="btn btn-outline">Clear Filter</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Audit Log Entries
+            {% if action_filter %}
+                <span style="font-size: 0.8125rem; font-weight: 400; color: var(--text-muted);">(filtered by "{{ action_filter }}")</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">ID</th>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Action</th>
+                        <th>Details</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.75rem;">
+                            #{{ log.id }}
+                        </td>
+                        <td style="font-family: var(--font-mono); font-size: 0.8125rem; white-space: nowrap;">
+                            {{ log.created_at }}
+                        </td>
+                        <td>
+                            <strong>{{ log.username }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge badge-subtle">{{ log.role | capitalize }}</span>
+                        </td>
+                        <td>
+                            <span class="badge {% if 'FAIL' in log.action or 'LOCKED' in log.action or 'DELETE' in log.action %}badge-danger{% elif 'SUCCESS' in log.action or 'PROVISION' in log.action or 'APPROVED' in log.action %}badge-success{% else %}badge-info{% endif %}">
+                                {{ log.action }}
+                            </span>
+                        </td>
+                        <td style="font-size: 0.875rem; color: var(--text-muted); max-width: 380px;">
+                            {{ log.details }}
+                        </td>
+                        <td style="font-family: var(--font-mono); font-size: 0.8125rem;">
+                            {{ log.ip_address }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            No matching audit logs found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% set endpoint = 'admin_audit_logs' %}
+        {% set extra_args = {'action': action_filter} if action_filter else {} %}
+        {% include '_pagination.html' %}
+    </div>
+</div>
+{% endblock %}

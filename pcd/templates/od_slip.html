@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Official On-Duty Pass #{{ req['id'] }} | SVCE{% endblock %}
+
+{% block extra_css %}
+<style>
+.od-slip-wrapper {
+    max-width: 860px;
+    margin: 1.5rem auto 3.5rem;
+}
+.od-slip-container {
+    background: #FFFFFF;
+    border: 2px solid #102344;
+    border-radius: var(--radius-md);
+    padding: 3.5rem 3rem;
+    box-shadow: var(--shadow-xl);
+    position: relative;
+}
+.od-header {
+    text-align: center;
+    border-bottom: 2px solid #102344;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+}
+.od-crest-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #D8AA4A;
+    border-radius: 50%;
+    background: #102344;
+}
+.od-inst-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #102344;
+    letter-spacing: 0.04em;
+}
+.od-inst-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    margin-top: 0.25rem;
+}
+.od-doc-title {
+    display: inline-block;
+    background: #102344;
+    border: 1px solid #D8AA4A;
+    color: #FFFFFF;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.45rem 1.75rem;
+    border-radius: var(--radius-full);
+    margin-top: 1rem;
+}
+.od-meta-bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 1.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed var(--border-dark);
+}
+.od-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+.od-field-group {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-main);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1.15rem;
+}
+.od-field-label {
+    font-size: 0.725rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+}
+.od-field-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #102344;
+    margin-top: 0.2rem;
+}
+.od-stamp {
+    position: absolute;
+    top: 3.5rem;
+    right: 3rem;
+    border: 3px solid #0E7046;
+    color: #0E7046;
+    padding: 0.5rem 1.25rem;
+    border-radius: var(--radius-md);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+    transform: rotate(10deg);
+    background: rgba(236, 253, 245, 0.95);
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(14, 112, 70, 0.15);
+}
+.od-signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-dark);
+    text-align: center;
+}
+.sig-line {
+    border-top: 1.5px solid #102344;
+    margin-top: 2.5rem;
+    padding-top: 0.5rem;
+    font-size: 0.775rem;
+    font-weight: 700;
+    color: #102344;
+}
+@media print {
+    .od-slip-wrapper {
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+    .od-slip-container {
+        border: 2px solid #000 !important;
+        box-shadow: none !important;
+        padding: 1.5rem !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="od-slip-wrapper">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;" class="btn-print">
+        <a href="{{ url_for('student_requests' if g.user['role'] == 'student' else 'faculty_requests') }}" class="btn btn-outline btn-sm">
+            &larr; Back to Requests
+        </a>
+        <button type="button" onclick="window.print()" class="btn btn-gold btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save as PDF
+        </button>
+    </div>
+
+    <div class="od-slip-container">
+        <!-- Sanctioned Stamp -->
+        <div class="od-stamp">
+            SANCTIONED &amp; APPROVED
+        </div>
+
+        <!-- College Header with SVCE details -->
+        <div class="od-header">
+            <div class="od-crest-icon">
+                <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
+                    <path d="M10 32C13 38 18 41 24 41C30 41 35 38 38 32C34.5 35.5 29.5 38 24 38C18.5 38 13.5 35.5 10 32Z" fill="#D8AA4A"/>
+                    <path d="M24 7C24 7 19 16 19 25C19 29.5 21 33 24 35C27 33 29 29.5 29 25C29 16 24 7 24 7Z" fill="#D8AA4A"/>
+                    <path d="M20 12C20 12 11 18 11 27C11 31.5 14 35.5 18 37C15.5 34.5 14.5 30.5 15.5 26.5C16.5 21.5 20 17 20 12Z" fill="#2563EB"/>
+                    <path d="M28 12C28 12 37 18 37 27C37 31.5 34 35.5 30 37C32.5 34.5 33.5 30.5 32.5 26.5C31.5 21.5 28 17 28 12Z" fill="#2563EB"/>
+                    <circle cx="24" cy="25" r="2.5" fill="#FFFFFF"/>
+                </svg>
+            </div>
+            <div class="od-inst-title">SRI VENKATESWARA COLLEGE OF ENGINEERING</div>
+            <div class="od-inst-sub">Autonomous Institution &bull; Affiliated to Anna University &bull; Pennalur, Sriperumbudur</div>
+            <div class="od-doc-title">Official On-Duty (OD) Permission Sanction Pass</div>
+        </div>
+
+        <div class="od-meta-bar">
+            <span>Sanction Ref: <strong>SVCE-OD-2026-{{ req['id'] }}</strong></span>
+            <span>Sanction Date: <strong>{{ req['request_date'] }}</strong></span>
+            <span>Validity: <strong>Session Event Hours Only</strong></span>
+        </div>
+
+        <div class="od-details-grid">
+            <div class="od-field-group">
+                <div class="od-field-label">Student Name</div>
+                <div class="od-field-value">{{ req['student_name'] }}</div>
+            </div>
+
+            <div class="od-field-group">
+                <div class="od-field-label">Roll No / Student ID</div>
+                <div class="od-field-value">{{ req['student_roll'] }}</div>
+            </div>
+
+            <div class="od-field-group">
+                <div class="od-field-label">Department</div>
+                <div class="od-field-value">{{ req['department'] }}</div>
+            </div>
+
+            <div class="od-field-group">
+                <div class="od-field-label">Academic Year</div>
+                <div class="od-field-value">Year {{ req['academic_year'] }} Undergraduate</div>
+            </div>
+        </div>
+
+        <div style="background: #F8FAFC; border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.75rem; border-left: 4px solid #102344; border: 1px solid var(--border-main); border-left-width: 4px; border-left-color: #102344;">
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 0.35rem;">Authorized Event & Timings</div>
+            <div style="font-family: 'Inter', sans-serif; font-size: 1.15rem; font-weight: 800; color: #102344; margin-bottom: 0.35rem;">
+                {{ req['event_name'] }}
+            </div>
+            <div style="font-size: 0.8125rem; color: var(--text-body); display: flex; gap: 1.5rem; flex-wrap: wrap;">
+                <span style="display: inline-flex; align-items: center; gap: 0.3rem;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> <strong>{{ req['event_date'] }}</strong></span>
+                <span style="display: inline-flex; align-items: center; gap: 0.3rem;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> <strong>{{ req['start_time'] }} &ndash; {{ req['end_time'] }}</strong></span>
+                <span style="display: inline-flex; align-items: center; gap: 0.3rem;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> <strong>{{ req['venue'] }}</strong></span>
+            </div>
+        </div>
+
+        <div class="od-field-group" style="margin-bottom: 1.75rem;">
+            <div class="od-field-label">Duty Purpose & Sanction Justification</div>
+            <div class="od-field-value" style="font-size: 0.9rem; font-weight: 500; margin-top: 0.35rem; line-height: 1.6; color: var(--text-body);">
+                {{ req['reason'] }}
+            </div>
+            {% if req['remarks'] %}
+                <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-dark); font-size: 0.85rem; color: #102344;">
+                    <strong>Faculty Remark:</strong> {{ req['remarks'] }}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Verification note -->
+        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; font-style: italic;">
+            Notice to Subject In-Charges: The student named above has been formally sanctioned on-duty permission to attend the specified official campus program at Sri Venkateswara College of Engineering. Please grant class attendance waiver for the duration specified.
+        </p>
+
+        <!-- Signature Blocks -->
+        <div class="od-signatures">
+            <div>
+                <div class="sig-line">Signature of Student</div>
+            </div>
+            <div>
+                <div class="sig-line">
+                    {{ req['faculty_name'] or 'Faculty Coordinator' }}<br>
+                    <span style="font-weight: normal; color: var(--text-muted);">Faculty In-Charge, SVCE</span>
+                </div>
+            </div>
+            <div>
+                <div class="sig-line">
+                    Dean / Academic Head<br>
+                    <span style="font-weight: normal; color: var(--text-muted);">Office of Academic Affairs</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}PCD Claims & OD Requests | SVCE PCD Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <h1>PCD Activity Claims & On-Duty (OD) Requests</h1>
+        <p>Submit participation proofs to claim event PCD credits or apply for official class attendance exemptions.</p>
+    </div>
+</div>
+
+<div class="content-grid-2">
+    <!-- Card 1: Submit PCD Claim -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                Submit PCD activity credit claim
+            </div>
+        </div>
+        <div class="card-body">
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.15rem;">
+                Select an enrolled event that you attended to submit your activity reflection and claim the allotted PCD hours.
+            </p>
+
+            {% if claimable_events %}
+                <form method="POST" action="{{ url_for('student_requests') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="type" value="PCD">
+
+                    <div class="form-group">
+                        <label class="form-label" for="pcdEventSelect">Select Enrolled Event *</label>
+                        <select name="event_id" id="pcdEventSelect" class="form-select" required>
+                            <option value="">-- Choose enrolled program --</option>
+                            {% for ev in claimable_events %}
+                                <option value="{{ ev['id'] }}">
+                                    {{ ev['name'] }} ({{ ev['event_date'] }} &bull; +{{ ev['pcd_hours'] }} Hours)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="pcdNotes">Participation Reflection / Key Takeaways *</label>
+                        <textarea name="notes" id="pcdNotes" class="form-control" rows="3" placeholder="Briefly describe what technical skills or concepts you learned..." required></textarea>
+                        <div class="form-text">Department faculty review this summary before credit sign-off.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Submit PCD Claim for Faculty Review
+                    </button>
+                </form>
+            {% else %}
+                <div style="background: var(--bg-subtle); border: 1px dashed var(--border-dark); border-radius: var(--radius-sm); padding: 2rem 1.5rem; text-align: center; color: var(--text-muted);">
+                    <p style="font-size: 0.875rem; margin-bottom: 0.75rem;">No enrolled events currently awaiting claim submission.</p>
+                    <a href="{{ url_for('student_events') }}" class="btn btn-primary btn-sm">Enroll in Campus Events</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Card 2: Apply for On-Duty (OD) -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Apply for On-Duty (OD) attendance waiver
+            </div>
+        </div>
+        <div class="card-body">
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.15rem;">
+                Request formal class attendance waiver to represent the department or coordinate college events.
+            </p>
+
+            {% if od_eligible_events %}
+                <form method="POST" action="{{ url_for('student_requests') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="type" value="OD">
+
+                    <div class="form-group">
+                        <label class="form-label" for="odEventSelect">Select Event *</label>
+                        <select name="event_id" id="odEventSelect" class="form-select" required>
+                            <option value="">-- Choose upcoming registered event --</option>
+                            {% for ev in od_eligible_events %}
+                                <option value="{{ ev['id'] }}">
+                                    {{ ev['name'] }} ({{ ev['event_date'] }} &bull; {{ ev['start_time'] }}-{{ ev['end_time'] }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="odReason">Reason & Duty Justification *</label>
+                        <textarea name="reason" id="odReason" class="form-control" rows="3" placeholder="State specific responsibilities (e.g. Stage coordinator / paper presentation / competitive coding)..." required minlength="5"></textarea>
+                        <div class="form-text">Will be printed on the official approved SVCE On-Duty pass.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold" style="width: 100%;">
+                        Submit On-Duty Application
+                    </button>
+                </form>
+            {% else %}
+                <div style="background: var(--bg-subtle); border: 1px dashed var(--border-dark); border-radius: var(--radius-sm); padding: 2rem 1.5rem; text-align: center; color: var(--text-muted);">
+                    <p style="font-size: 0.875rem; margin-bottom: 0.75rem;">No upcoming registered events eligible for OD application.</p>
+                    <a href="{{ url_for('student_events') }}" class="btn btn-outline btn-sm">Browse Upcoming Events</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- My Request Records Ledger -->
+<div class="card" style="margin-top: 1.5rem;">
+    <div class="card-header" style="background: var(--bg-subtle); padding: 0.5rem 1rem 0;">
+        <div class="tabs-nav" style="border-bottom: none; margin-bottom: 0;">
+            <button type="button" class="tab-btn active" id="tabPcdBtn" onclick="switchRequestTab('pcd')">
+                My PCD Claims ({{ pcd_reqs | length }})
+            </button>
+            <button type="button" class="tab-btn" id="tabOdBtn" onclick="switchRequestTab('od')">
+                My On-Duty Applications ({{ od_reqs | length }})
+            </button>
+        </div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <!-- PCD Table -->
+        <div id="pcdTableContainer" class="table-responsive" style="border: none; border-radius: 0;">
+            {% if pcd_reqs %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Claim ID</th>
+                            <th>Event Name</th>
+                            <th>Event Date</th>
+                            <th>PCD Hours</th>
+                            <th>Status</th>
+                            <th>Faculty Review / Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in pcd_reqs %}
+                            <tr>
+                                <td>#{{ req['id'] }}</td>
+                                <td><strong style="color: var(--svce-navy);">{{ req['event_name'] }}</strong></td>
+                                <td>{{ req['event_date'] }}</td>
+                                <td><span class="hours-pill">+{{ req['hours'] }} Hours</span></td>
+                                <td>
+                                    {% if req['status'] == 'approved' %}
+                                        <span class="badge badge-approved">Approved</span>
+                                    {% elif req['status'] == 'pending' %}
+                                        <span class="badge badge-pending">In Review</span>
+                                    {% else %}
+                                        <span class="badge badge-rejected">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.825rem; color: var(--text-body);">
+                                        {{ req['remarks'] or 'Pending coordinator review.' }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                    <p>No PCD claims submitted yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- OD Table -->
+        <div id="odTableContainer" class="table-responsive" style="border: none; border-radius: 0; display: none;">
+            {% if od_reqs %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>OD ID</th>
+                            <th>Event Name</th>
+                            <th>Event Date & Time</th>
+                            <th>Duty Reason</th>
+                            <th>Status</th>
+                            <th>Sanction Pass</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in od_reqs %}
+                            <tr>
+                                <td>#{{ req['id'] }}</td>
+                                <td><strong style="color: var(--svce-navy);">{{ req['event_name'] }}</strong></td>
+                                <td>
+                                    <div>{{ req['event_date'] }}</div>
+                                    <div style="font-size: 0.725rem; color: var(--text-muted);">{{ req['start_time'] }} &ndash; {{ req['end_time'] }}</div>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.825rem; color: var(--text-body);">{{ req['reason'] }}</span>
+                                </td>
+                                <td>
+                                    {% if req['status'] == 'approved' %}
+                                        <span class="badge badge-approved">Sanctioned</span>
+                                    {% elif req['status'] == 'pending' %}
+                                        <span class="badge badge-pending">Pending Review</span>
+                                    {% else %}
+                                        <span class="badge badge-rejected">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if req['status'] == 'approved' %}
+                                        <a href="{{ url_for('od_slip', req_id=req['id']) }}" class="btn btn-outline-primary btn-sm">
+                                            Print OD Pass
+                                        </a>
+                                    {% else %}
+                                        <span style="font-size: 0.75rem; color: var(--text-muted);">&mdash;</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-muted);">
+                    <p>No On-Duty applications recorded.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function switchRequestTab(tab) {
+    if (tab === 'pcd') {
+        document.getElementById('pcdTableContainer').style.display = 'block';
+        document.getElementById('odTableContainer').style.display = 'none';
+        document.getElementById('tabPcdBtn').classList.add('active');
+        document.getElementById('tabOdBtn').classList.remove('active');
+    } else {
+        document.getElementById('pcdTableContainer').style.display = 'none';
+        document.getElementById('odTableContainer').style.display = 'block';
+        document.getElementById('tabPcdBtn').classList.remove('active');
+        document.getElementById('tabOdBtn').classList.add('active');
+    }
+}
+</script>
+{% endblock %}

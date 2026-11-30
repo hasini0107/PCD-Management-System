@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Activity History | SVCE PCD Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <h1>Student PCD Activity History</h1>
+        <p>Complete academic audit trail of attended workshops, symposiums, verified credits, and On-Duty sanctions.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('student_certificate') }}" class="btn btn-gold">
+            Official PCD Transcript & Certificate
+        </a>
+    </div>
+</div>
+
+<div class="college-profile-card">
+    <div>
+        <div class="profile-main-title">{{ student['name'] }} &bull; {{ student['username'] }}</div>
+        <div class="profile-sub">{{ student['department'] }} &bull; Academic Year {{ student['academic_year'] }} &bull; SVCE</div>
+    </div>
+    <div style="display: flex; gap: 1.5rem; text-align: right; flex-wrap: wrap;">
+        <div>
+            <div style="font-size: 0.725rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Cumulative Hours</div>
+            <div style="font-size: 1.4rem; font-weight: 800; color: var(--svce-navy);">
+                {{ student['cumulative_pcd'] }} <span style="font-size: 0.85rem; font-weight: 500; color: var(--text-muted);">/ 80 hrs</span>
+            </div>
+        </div>
+        <div>
+            <div style="font-size: 0.725rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Clearance Status</div>
+            <div style="margin-top: 0.15rem;">
+                {% if student['cumulative_pcd'] >= 80 %}
+                    <span class="badge badge-approved">Requirement Met</span>
+                {% else %}
+                    <span class="badge badge-pending">{{ 80 - student['cumulative_pcd'] }} Hours Needed</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">
+            📋 Activity Transcript & Participation Ledger
+        </div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if history %}
+            <div class="table-responsive" style="border: none; border-radius: 0;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Event Date</th>
+                            <th>Program Name & Category</th>
+                            <th>Venue</th>
+                            <th>Enrollment</th>
+                            <th>PCD Credit Status</th>
+                            <th>On-Duty (OD) Pass</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in history %}
+                            <tr>
+                                <td style="white-space: nowrap; font-weight: 600;">
+                                    {{ item['event_date'] }}
+                                </td>
+                                <td>
+                                    <strong style="color: var(--svce-navy); font-size: 0.9rem;">{{ item['name'] }}</strong>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">
+                                        {{ item['category'] or 'Workshop' }} &bull; {{ item['start_time'] }} - {{ item['end_time'] }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.8125rem; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 0.25rem;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> {{ item['venue'] }}</span>
+                                </td>
+                                <td>
+                                    {% if item['reg_status'] == 'attended' %}
+                                        <span class="badge badge-approved">Attended</span>
+                                    {% elif item['reg_status'] == 'registered' %}
+                                        <span class="badge badge-registered">Registered</span>
+                                    {% else %}
+                                        <span class="badge badge-cancelled">{{ item['reg_status'] | capitalize }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item['pcd_status'] == 'approved' %}
+                                        <span class="badge badge-approved">+{{ item['pcd_hours_credited'] or item['pcd_hours'] }} Hours Credited</span>
+                                    {% elif item['pcd_status'] == 'pending' %}
+                                        <span class="badge badge-pending">Claim in Review</span>
+                                    {% elif item['pcd_status'] == 'rejected' %}
+                                        <span class="badge badge-rejected">Claim Rejected</span>
+                                    {% else %}
+                                        <a href="{{ url_for('student_requests') }}" class="btn btn-outline-primary btn-sm">Claim PCD</a>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item['od_status'] == 'approved' %}
+                                        <a href="{{ url_for('od_slip', req_id=item['od_id']) }}" class="btn btn-outline-primary btn-sm">
+                                            Print OD Pass
+                                        </a>
+                                    {% elif item['od_status'] == 'pending' %}
+                                        <span class="badge badge-pending">OD Pending</span>
+                                    {% elif item['od_status'] == 'rejected' %}
+                                        <span class="badge badge-rejected">OD Rejected</span>
+                                    {% else %}
+                                        <span style="font-size: 0.8rem; color: var(--text-muted);">&mdash;</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% set endpoint = 'student_history' %}
+            {% include '_pagination.html' %}
+        {% else %}
+            <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                <p>No activity history found yet.</p>
+                <a href="{{ url_for('student_events') }}" class="btn btn-primary btn-sm" style="margin-top: 0.75rem;">Browse Campus Events</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

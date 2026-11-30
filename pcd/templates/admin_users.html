@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Institutional User Directory{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <h1>Institutional User Directory</h1>
+        <p>Comprehensive roster of all registered undergraduate students, faculty coordinators, and cell administrators.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">&larr; Back to Dashboard</a>
+    </div>
+</div>
+
+<!-- Role Filter Tabs -->
+<div class="pills-nav" style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+    <a href="{{ url_for('admin_users') }}" class="btn btn-sm {% if not role_filter %}btn-primary{% else %}btn-outline{% endif %}">
+        All Accounts
+    </a>
+    <a href="{{ url_for('admin_users', role='student') }}" class="btn btn-sm {% if role_filter == 'student' %}btn-primary{% else %}btn-outline{% endif %}">
+        Students
+    </a>
+    <a href="{{ url_for('admin_users', role='faculty') }}" class="btn btn-sm {% if role_filter == 'faculty' %}btn-primary{% else %}btn-outline{% endif %}">
+        Faculty
+    </a>
+    <a href="{{ url_for('admin_users', role='admin') }}" class="btn btn-sm {% if role_filter == 'admin' %}btn-primary{% else %}btn-outline{% endif %}">
+        Administrators
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Registered Institutional Accounts
+        </div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">UID</th>
+                        <th>Username / Roll No</th>
+                        <th>Full Name</th>
+                        <th>Department</th>
+                        <th>Assigned Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.75rem;">
+                            #{{ u.id }}
+                        </td>
+                        <td style="font-family: var(--font-mono); font-weight: 600;">
+                            {{ u.username }}
+                        </td>
+                        <td>
+                            <strong>{{ u.full_name }}</strong>
+                        </td>
+                        <td style="color: var(--text-muted);">
+                            {{ u.department }}
+                        </td>
+                        <td>
+                            <span class="badge {% if u.role == 'admin' %}badge-danger{% elif u.role == 'faculty' %}badge-warning{% else %}badge-info{% endif %}">
+                                {{ u.role | capitalize }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            No accounts found matching selection.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% set endpoint = 'admin_users' %}
+        {% set extra_args = {'role': role_filter} if role_filter else {} %}
+        {% include '_pagination.html' %}
+    </div>
+</div>
+{% endblock %}

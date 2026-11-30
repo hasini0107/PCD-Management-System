@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Command Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <h1>Administrative Command Center</h1>
+        <p>Institutional oversight, faculty account provisioning, and system-wide security auditing.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('admin_faculty') }}" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Provision Faculty Account
+        </a>
+        <a href="{{ url_for('admin_audit_logs') }}" class="btn btn-outline">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            View Security Audit
+        </a>
+    </div>
+</div>
+
+<!-- KPI Metrics Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(37, 99, 235, 0.1); color: var(--svce-blue);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-label">Enrolled Undergraduates</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(180, 83, 9, 0.1); color: #B45309;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="stat-value">{{ total_faculty }}</div>
+        <div class="stat-label">Faculty Coordinators</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--status-success);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="stat-value">{{ total_events }}</div>
+        <div class="stat-label">Published Campus Events</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(216, 170, 74, 0.1); color: var(--svce-gold);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        </div>
+        <div class="stat-value">{{ total_pcd_verified }}</div>
+        <div class="stat-label">PCD Hours Accrued</div>
+    </div>
+</div>
+
+<!-- Recent Security & Audit Logs -->
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Recent System Audit Trail
+        </div>
+        <a href="{{ url_for('admin_audit_logs') }}" class="btn btn-outline btn-sm">Full Audit Trail &rarr;</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Action</th>
+                        <th>Details</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent_logs %}
+                    <tr>
+                        <td style="font-family: var(--font-mono); font-size: 0.8125rem; white-space: nowrap;">
+                            {{ log.created_at }}
+                        </td>
+                        <td>
+                            <strong>{{ log.username }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge badge-subtle">{{ log.role | capitalize }}</span>
+                        </td>
+                        <td>
+                            <span class="badge {% if 'FAIL' in log.action or 'LOCKED' in log.action %}badge-danger{% elif 'SUCCESS' in log.action or 'PROVISION' in log.action %}badge-success{% else %}badge-info{% endif %}">
+                                {{ log.action }}
+                            </span>
+                        </td>
+                        <td style="font-size: 0.875rem; color: var(--text-muted);">
+                            {{ log.details }}
+                        </td>
+                        <td style="font-family: var(--font-mono); font-size: 0.8125rem;">
+                            {{ log.ip_address }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            No audit log entries recorded yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

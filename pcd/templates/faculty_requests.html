@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}PCD & OD Review Desk | SVCE PCD Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <h1>PCD Activity Claims & On-Duty (OD) Review Desk</h1>
+        <p>Review student claims for PCD event hours and sanction official academic On-Duty attendance waivers.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="background: var(--bg-subtle); padding: 0.5rem 1rem 0;">
+        <div class="tabs-nav" style="border-bottom: none; margin-bottom: 0;">
+            <button type="button" class="tab-btn active" id="tabPendingPcdBtn" onclick="switchFacultyTab('pcd')">
+                Pending PCD Claims 
+                {% if pcd_reqs %}
+                    <span class="badge badge-pending" style="margin-left: 0.25rem;">{{ pcd_reqs | length }}</span>
+                {% endif %}
+            </button>
+            <button type="button" class="tab-btn" id="tabPendingOdBtn" onclick="switchFacultyTab('od')">
+                Pending On-Duty Applications 
+                {% if od_reqs %}
+                    <span class="badge badge-rejected" style="margin-left: 0.25rem;">{{ od_reqs | length }}</span>
+                {% endif %}
+            </button>
+            <button type="button" class="tab-btn" id="tabHistoryBtn" onclick="switchFacultyTab('history')">
+                Processed History
+            </button>
+        </div>
+    </div>
+
+    <!-- TAB 1: PENDING PCD CLAIMS -->
+    <div id="tabPcdContent" class="card-body" style="padding: 0;">
+        {% if pcd_reqs %}
+            <div class="table-responsive" style="border: none; border-radius: 0;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student & Roll No</th>
+                            <th>Department</th>
+                            <th>Event Claimed</th>
+                            <th>Hours</th>
+                            <th>Current Total</th>
+                            <th>Faculty Decision</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in pcd_reqs %}
+                            <tr>
+                                <td>
+                                    <strong style="color: var(--svce-navy); font-size: 0.9rem;">{{ req['student_name'] }}</strong>
+                                    <div style="font-size: 0.725rem; color: var(--text-muted);">{{ req['student_id_str'] }}</div>
+                                </td>
+                                <td>{{ req['department'] }}</td>
+                                <td>
+                                    <strong style="color: var(--svce-navy);">{{ req['event_name'] }}</strong>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; margin-top: 0.2rem;">
+                                        <span style="display: inline-flex; align-items: center; gap: 0.2rem;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> {{ req['event_date'] }}</span>
+                                        <span style="display: inline-flex; align-items: center; gap: 0.2rem;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> {{ req['venue'] }}</span>
+                                    </div>
+                                    {% if req['remarks'] %}
+                                        <div style="font-size: 0.75rem; color: var(--svce-blue-muted); margin-top: 0.2rem;">
+                                            <em>"{{ req['remarks'] }}"</em>
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="hours-pill">+{{ req['hours'] }} Hours</span>
+                                </td>
+                                <td>
+                                    <strong>{{ req['cumulative_pcd'] }}</strong> / 80 hrs
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.4rem; align-items: center;">
+                                        <form method="POST" action="{{ url_for('handle_pcd', req_id=req['id'], action='approve') }}" style="margin: 0; padding: 0; background: none; border: none; box-shadow: none; display: inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="remarks" value="Approved by department coordinator.">
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form method="POST" action="{{ url_for('handle_pcd', req_id=req['id'], action='reject') }}" style="margin: 0; padding: 0; background: none; border: none; box-shadow: none; display: inline;" onsubmit="return confirm('Reject this PCD claim?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="remarks" value="Insufficient attendance proof.">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                <p>No pending PCD claims awaiting review.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- TAB 2: PENDING OD APPLICATIONS -->
+    <div id="tabOdContent" class="card-body" style="padding: 0; display: none;">
+        {% if od_reqs %}
+            <div class="table-responsive" style="border: none; border-radius: 0;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Department</th>
+                            <th>Event & Schedule</th>
+                            <th>Duty Reason</th>
+                            <th>Decision</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in od_reqs %}
+                            <tr>
+                                <td>
+                                    <strong style="color: var(--svce-navy); font-size: 0.9rem;">{{ req['student_name'] }}</strong>
+                                    <div style="font-size: 0.725rem; color: var(--text-muted);">{{ req['student_id_str'] }}</div>
+                                </td>
+                                <td>{{ req['department'] }}</td>
+                                <td>
+                                    <strong style="color: var(--svce-navy);">{{ req['event_name'] }}</strong>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; margin-top: 0.2rem; flex-wrap: wrap;">
+                                        <span style="display: inline-flex; align-items: center; gap: 0.2rem;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> {{ req['event_date'] }}</span>
+                                        <span style="display: inline-flex; align-items: center; gap: 0.2rem;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> {{ req['start_time'] }} &ndash; {{ req['end_time'] }}</span>
+                                        <span style="display: inline-flex; align-items: center; gap: 0.2rem;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> {{ req['venue'] }}</span>
+                                    </div>
+                                </td>
+                                <td style="max-width: 260px;">
+                                    <span style="font-size: 0.825rem; color: var(--text-body); line-height: 1.4;">
+                                        {{ req['reason'] }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.4rem; align-items: center;">
+                                        <form method="POST" action="{{ url_for('handle_od', req_id=req['id'], action='approve') }}" style="margin: 0; padding: 0; background: none; border: none; box-shadow: none; display: inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="remarks" value="Sanctioned for academic waiver.">
+                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                Sanction OD
+                                            </button>
+                                        </form>
+
+                                        <form method="POST" action="{{ url_for('handle_od', req_id=req['id'], action='reject') }}" style="margin: 0; padding: 0; background: none; border: none; box-shadow: none; display: inline;" onsubmit="return confirm('Reject this On-Duty application?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="remarks" value="Duty request not sanctioned.">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                <p>No pending On-Duty applications awaiting review.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- TAB 3: PROCESSED HISTORY -->
+    <div id="tabHistoryContent" class="card-body" style="padding: 1.25rem; display: none;">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--svce-navy); margin-bottom: 0.85rem;">
+            Recently Processed PCD & OD Requests
+        </h4>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Student</th>
+                        <th>Event</th>
+                        <th>Date</th>
+                        <th>Result</th>
+                        <th>Remarks Recorded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in history_pcd %}
+                        <tr>
+                            <td><span class="badge" style="background: var(--svce-blue-light); color: var(--svce-navy); border: 1px solid var(--svce-blue-border);">PCD Claim</span></td>
+                            <td><strong>{{ h['student_name'] }}</strong> ({{ h['student_id_str'] }})</td>
+                            <td>{{ h['event_name'] }} (+{{ h['hours'] }}h)</td>
+                            <td>{{ h['event_date'] }}</td>
+                            <td>
+                                {% if h['status'] == 'approved' %}
+                                    <span class="badge badge-approved">Approved</span>
+                                {% else %}
+                                    <span class="badge badge-rejected">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td><span style="font-size: 0.775rem; color: var(--text-muted);">{{ h['remarks'] or '&mdash;' }}</span></td>
+                        </tr>
+                    {% endfor %}
+                    {% for h in history_od %}
+                        <tr>
+                            <td><span class="badge badge-registered">On-Duty</span></td>
+                            <td><strong>{{ h['student_name'] }}</strong> ({{ h['student_id_str'] }})</td>
+                            <td>{{ h['event_name'] }}</td>
+                            <td>{{ h['event_date'] }}</td>
+                            <td>
+                                {% if h['status'] == 'approved' %}
+                                    <span class="badge badge-approved">Sanctioned</span>
+                                {% else %}
+                                    <span class="badge badge-rejected">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td><span style="font-size: 0.775rem; color: var(--text-muted);">{{ h['remarks'] or '&mdash;' }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchFacultyTab(tab) {
+    document.getElementById('tabPcdContent').style.display = tab === 'pcd' ? 'block' : 'none';
+    document.getElementById('tabOdContent').style.display = tab === 'od' ? 'block' : 'none';
+    document.getElementById('tabHistoryContent').style.display = tab === 'history' ? 'block' : 'none';
+
+    document.getElementById('tabPendingPcdBtn').classList.toggle('active', tab === 'pcd');
+    document.getElementById('tabPendingOdBtn').classList.toggle('active', tab === 'od');
+    document.getElementById('tabHistoryBtn').classList.toggle('active', tab === 'history');
+}
+</script>
+{% endblock %}
